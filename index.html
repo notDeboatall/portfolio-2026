@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Debojeet | CSE Student & AI Full Stack Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Debojeet, CSE Student & Aspiring AI Full Stack Developer. Strong foundation in Java, SQL, and full-stack web applications."
+    />
+
+    <!-- Google Fonts: Space Grotesk for Headlines, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <header>
+      <div class="nav-container">
+        <a href="#hero" class="logo" id="logoLink" aria-label="Home">
+          <span class="logo-text">DEBOJEET</span>
+          <span class="logo-dino-container">
+            <canvas id="dinoCanvas" width="36" height="36"></canvas>
+          </span>
+          <span class="logo-tooltip">PRESS SPACE TO PLAY</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+          MENU
+        </button>
+        <nav class="nav-links" id="navLinks">
+          <a href="#about" class="nav-link">About</a>
+          <a href="#tech-stack" class="nav-link">Tech</a>
+          <a href="#projects" class="nav-link">Projects</a>
+          <a href="#journey" class="nav-link">Journey</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO SECTION -->
+      <section id="hero">
+        <canvas id="particleCanvas"></canvas>
+        <div class="section-container hero-grid">
+          <div class="hero-text-container">
+            <div class="hero-name-wrapper">
+              <h1 class="hero-name hero-dodge-badge">Debojeet</h1>
+            </div>
+            <div class="hero-title-wrapper">
+              <div class="hero-title hero-dodge-badge">
+                CSE Student & AI Full Stack Developer
+              </div>
+            </div>
+            <div class="hero-tagline-wrapper">
+              <p class="hero-tagline hero-dodge-badge">
+                "CSE Student & Aspiring AI Full Stack Developer"
+              </p>
+            </div>
+
+            <div class="hero-badges">
+              <span class="hero-badge-wrapper">
+                <span class="badge badge-pink hero-badge-item hero-dodge-badge"
+                  >MERN + AI Stack Focus</span
+                >
+              </span>
+              <span class="hero-badge-wrapper">
+                <span class="badge badge-blue hero-badge-item hero-dodge-badge"
+                  >Certified Prompt Eng & Copilot</span
+                >
+              </span>
+            </div>
+
+            <div class="hero-status-container">
+              <span
+                class="badge badge-yellow hero-status-pill"
+                id="heroStatusPill"
+                >🟢 Open for internships</span
+              >
+            </div>
+
+            <div class="hero-cta-group">
+              <div class="mail-btn-container">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=debojeet.cs@gmail.com&su=Hello%20Debojeet%20-%20Let's%20Connect&body=Hi%20Debojeet%2C%0A%0A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="brutal-btn contact-btn"
+                  >Connect Via Gmail</a
+                >
+                <a
+                  href="mailto:debojeet.cs@gmail.com?subject=Hello%20Debojeet%20-%20Let's%20Connect"
+                  class="mail-fallback-link"
+                  >or use native mail client</a
+                >
+              </div>
+              <a href="#projects" class="brutal-btn btn-white">View Projects</a>
+            </div>
+          </div>
+
+          <!-- Hero Interactive Container -->
+          <div class="hero-interactive-container">
+            <div
+              class="brutal-card terminal-card"
+              id="heroTerminal"
+              role="region"
+              aria-label="Interactive Terminal"
+            >
+              <div class="terminal-header">
+                <div class="terminal-dots">
+                  <span class="terminal-dot term-red"></span>
+                  <span class="terminal-dot term-yellow"></span>
+                  <span class="terminal-dot term-green"></span>
+                </div>
+                <div class="terminal-title">guest@debojeet:~</div>
+              </div>
+              <div class="terminal-body">
+                <div
+                  class="terminal-content"
+                  id="terminalContent"
+                  aria-live="polite"
+                ></div>
+                <div class="terminal-prompt-line" id="terminalPromptLine">
+                  <span class="prompt-user">guest@debojeet:~$</span>
+                  <input
+                    type="text"
+                    class="terminal-input"
+                    id="terminalInput"
+                    aria-label="Terminal Command Input"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Neubrutalist Stats Block -->
+          <div class="hero-stats-panel">
+            <div class="stat-item">
+              <span class="accent">3+</span> Languages
+            </div>
+            <div class="stat-item">
+              <span class="accent">10+</span> Technologies
+            </div>
+            <div class="stat-item">
+              <span class="accent">3+</span> Built Projects
+            </div>
+            <div class="stat-item">
+              <span class="accent">∞</span> Daily Learning
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT SECTION -->
+      <section id="about">
+        <div class="section-container">
+          <h2 class="section-title">About Me</h2>
+          <div class="about-card">
+            <p class="about-lead">
+              Computer Science undergraduate at ITER Bhubaneswar with a strong
+              foundation in Java, SQL, and algorithmic problem-solving.
+              Currently building scalable full-stack web applications and
+              AI-driven interfaces. Passionate about leveraging data and the
+              MERN stack to solve practical, real-world problems. Prioritizes
+              clean code, scalable infrastructure, and deliberate UX
+              craftsmanship. Actively seeking internship opportunities.
+            </p>
+            <span class="about-badges-title">Recognitions & Focus Areas:</span>
+            <div>
+              <span class="badge badge-yellow">MERN + AI Stack Focus</span>
+              <span class="badge badge-pink"
+                >Certified Prompt Eng & Copilot</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH STACK SECTION -->
+      <section id="tech-stack">
+        <div class="section-container">
+          <h2 class="section-title">Tech Stack</h2>
+          <div class="tech-grid">
+            <!-- Java -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg"
+                alt="Java icon"
+                loading="lazy"
+              />
+              <span class="tech-name">Java</span>
+            </div>
+            <!-- JavaScript -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg"
+                alt="JavaScript icon"
+                loading="lazy"
+              />
+              <span class="tech-name">JavaScript</span>
+            </div>
+            <!-- React.js -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg"
+                alt="React.js icon"
+                loading="lazy"
+              />
+              <span class="tech-name">React.js</span>
+            </div>
+            <!-- Node.js -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg"
+                alt="Node.js icon"
+                loading="lazy"
+              />
+              <span class="tech-name">Node.js</span>
+            </div>
+            <!-- HTML5 -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg"
+                alt="HTML5 icon"
+                loading="lazy"
+              />
+              <span class="tech-name">HTML5</span>
+            </div>
+            <!-- CSS3 -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg"
+                alt="CSS3 icon"
+                loading="lazy"
+              />
+              <span class="tech-name">CSS3</span>
+            </div>
+            <!-- MySQL/SQL -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg"
+                alt="MySQL icon"
+                loading="lazy"
+              />
+              <span class="tech-name">MySQL/SQL</span>
+            </div>
+            <!-- Git -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg"
+                alt="Git icon"
+                loading="lazy"
+              />
+              <span class="tech-name">Git</span>
+            </div>
+            <!-- GitHub -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg"
+                alt="GitHub icon"
+                loading="lazy"
+              />
+              <span class="tech-name">GitHub</span>
+            </div>
+            <!-- VS Code -->
+            <div class="tech-card">
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg"
+                alt="VS Code icon"
+                loading="lazy"
+              />
+              <span class="tech-name">VS Code</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS SECTION -->
+      <section id="projects">
+        <div class="section-container">
+          <h2 class="section-title">Projects</h2>
+          <div class="projects-grid">
+            <!-- Project 1: KULT ELITE PERFORMANCE -->
+            <div class="project-card">
+              <div class="project-header">
+                <span class="project-tag">Frontend // Cinematic UI</span>
+                <h3 class="project-title">KULT ELITE PERFORMANCE</h3>
+              </div>
+              <div class="project-body">
+                <p class="project-description">
+                  A premium, multi-page cinematic gym website featuring full
+                  cross-device responsiveness, dark-theme aesthetic, and a
+                  high-conversion sticky mobile CTA.
+                </p>
+                <div>
+                  <span class="project-tech-label">Stack Built With:</span>
+                  <div class="project-tech-list">
+                    <span class="badge badge-yellow">HTML5</span>
+                    <span class="badge badge-pink">CSS3</span>
+                    <span class="badge badge-lime">JavaScript</span>
+                  </div>
+                </div>
+                <div class="project-footer">
+                  <a
+                    href="https://notdeboatall.github.io/gym-demo/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="brutal-btn project-btn"
+                    >Visit Site</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Project 2: Krishi-AI Assistant -->
+            <div class="project-card">
+              <div class="project-header">
+                <span class="project-tag"
+                  >Hackathon Participant // Trithon 7.0</span
+                >
+                <h3 class="project-title">Krishi-AI Assistant</h3>
+              </div>
+              <div class="project-body">
+                <p class="project-description">
+                  An AI-powered agriculture assistant helping farmers with crop
+                  queries. Integrated Hugging Face API to deliver context-aware,
+                  intelligent solutions.
+                </p>
+                <div>
+                  <span class="project-tech-label">Stack Built With:</span>
+                  <div class="project-tech-list">
+                    <span class="badge badge-blue">React.js</span>
+                    <span class="badge badge-pink">Node.js</span>
+                    <span class="badge badge-lime">Hugging Face API</span>
+                  </div>
+                </div>
+                <div class="project-footer">
+                  <a
+                    href="https://krishi-ai-mocha.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="brutal-btn project-btn"
+                    >Visit Site</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOURNEY TIMELINE SECTION -->
+      <section id="journey">
+        <div class="section-container">
+          <h2 class="section-title">Journey</h2>
+          <div class="timeline-container">
+            <!-- Event 1 -->
+            <div class="timeline-item">
+              <div class="timeline-marker"></div>
+              <div class="timeline-card">
+                <div class="timeline-date">March 2026</div>
+                <h3 class="timeline-heading">Hackathon: Trithon 7.0</h3>
+                <span class="timeline-institution">Krishi-AI</span>
+                <p class="timeline-description">
+                  Collaborative team project building an AI-powered agriculture
+                  assistant; integrated Hugging Face API with React and Node.js
+                  for context-aware farmer solutions.
+                </p>
+              </div>
+            </div>
+
+            <!-- Event 2 -->
+            <div class="timeline-item">
+              <div class="timeline-marker"></div>
+              <div class="timeline-card">
+                <div class="timeline-date">2025–2029</div>
+                <h3 class="timeline-heading">Undergraduate</h3>
+                <span class="timeline-institution"
+                  >B.Tech in Computer Science & Engineering, ITER
+                  Bhubaneswar</span
+                >
+                <p class="timeline-description">
+                  Building strong foundations in Data Structures, OOP, SQL, and
+                  Web Development architectures.
+                </p>
+              </div>
+            </div>
+
+            <!-- Event 3 -->
+            <div class="timeline-item">
+              <div class="timeline-marker"></div>
+              <div class="timeline-card">
+                <div class="timeline-date">2022 & 2024</div>
+                <h3 class="timeline-heading">Early Academics</h3>
+                <span class="timeline-institution"
+                  >Kendriya Vidyalaya No.1 Bhubaneswar (CBSE)</span
+                >
+                <p class="timeline-description">
+                  Graduated Class XII with 79.5% and Class X with 86%.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT SECTION -->
+      <section id="contact">
+        <div class="section-container">
+          <div class="contact-card">
+            <h2 class="contact-heading">Let's Build Something Meaningful.</h2>
+            <p class="contact-copy">
+              Open for collaborative developments, research projects, or
+              technical conversations on scalable AI stacks.
+            </p>
+            <div class="contact-btn-container">
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=debojeet.cs@gmail.com&su=Hello%20Debojeet%20-%20Let's%20Connect&body=Hi%20Debojeet%2C%0A%0A"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="brutal-btn contact-btn"
+                >Let's Connect</a
+              >
+              <a
+                href="mailto:debojeet.cs@gmail.com?subject=Hello%20Debojeet%20-%20Let's%20Connect"
+                class="mail-fallback-link contact-fallback"
+                >or use native mail client</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-container">
+        <div class="footer-text">
+          DEBOJEET © 2026 DEBOJEET. DESIGNED & DEVELOPED WITH PASSION.
+        </div>
+        <div class="footer-socials">
+          <a
+            href="https://github.com/notDeboatall"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="GitHub"
+            >GH</a
+          >
+          <a
+            href="https://linkedin.com/in/debojeet2006"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="LinkedIn"
+            >LI</a
+          >
+          <a
+            href="https://leetcode.com/u/notDeboatall"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="LeetCode"
+            >LC</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

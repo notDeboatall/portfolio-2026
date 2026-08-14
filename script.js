@@ -1,0 +1,904 @@
+// ==========================================================================
+// Mobile Navigation Drawer Toggle
+// ==========================================================================
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+
+menuToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('active');
+  menuToggle.textContent = navLinks.classList.contains('active') ? 'CLOSE' : 'MENU';
+});
+
+// Close mobile menu when nav link is clicked
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('active');
+    menuToggle.textContent = 'MENU';
+  });
+});
+
+// ==========================================================================
+// Card Interactive Wiggle Effects (on mousedown/mouseup/mouseleave)
+// ==========================================================================
+const brutalCards = document.querySelectorAll('.brutal-card, .timeline-card, .project-card');
+brutalCards.forEach(card => {
+  card.addEventListener('mousedown', () => {
+    card.style.transform = 'translate(4px, 4px)';
+    card.style.boxShadow = '4px 4px 0px var(--color-black)';
+  });
+  card.addEventListener('mouseup', () => {
+    card.style.transform = '';
+    card.style.boxShadow = '';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.boxShadow = '';
+  });
+});
+
+// ==========================================================================
+// Pixel Art Dino Runner Game & Scroll Intersection Observer
+// ==========================================================================
+function initDinoGame() {
+  const logo = document.getElementById('logoLink');
+  const canvas = document.getElementById('dinoCanvas');
+  if (!logo || !canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // Store natural logo dimensions on load (to prevent layout shift when NOT showing dino)
+  const naturalWidth = logo.offsetWidth;
+  if (!logo.classList.contains('show-dino')) {
+    logo.style.width = `${naturalWidth}px`;
+  }
+
+  // Resize canvas to match container's physical layout size
+  function resizeCanvas() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // Dino running grids (10x10)
+  // 0: transparent, 1: black, 2: hot pink (eye details), 3: yellow details
+  const frame1 = [
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,0,0],
+    [0,0,1,1,2,1,1,1,0,0],
+    [0,0,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [0,0,1,1,1,0,0,0,0,0],
+    [0,0,1,0,1,0,0,0,0,0]
+  ];
+
+  const frame2 = [
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,0,0],
+    [0,0,1,1,2,1,1,1,0,0],
+    [0,0,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [0,0,1,1,1,0,0,0,0,0],
+    [0,0,0,1,0,1,0,0,0,0]
+  ];
+
+  const frameCrashed = [
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,0,0],
+    [0,0,1,1,0,1,1,1,0,0],
+    [0,0,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [1,1,1,1,1,1,1,0,0,0],
+    [0,1,1,1,1,1,0,0,0,0],
+    [0,0,1,1,1,0,0,0,0,0],
+    [0,0,1,1,0,1,1,0,0,0]
+  ];
+
+  const frames = [frame1, frame2];
+  let currentFrameIdx = 0;
+  let lastFrameTime = 0;
+  const frameDuration = 150; // 150ms per running frame
+
+  // Game engine variables
+  let gameActive = false;
+  let isPaused = false;
+  let gameOver = false;
+  let score = 0;
+  let highScore = 0;
+  let gameSpeed = 3.0;
+  let obstacles = [];
+  let dinoY = 0;
+  let dinoVelocity = 0;
+  let isJumping = false;
+
+  const JUMP_FORCE = 1.0;
+  const GRAVITY = 0.055;
+
+  // Scrolling background coordinates
+  let bgX = 0;
+  const flowers = [];
+  for (let i = 0; i < 20; i++) {
+    flowers.push({
+      xOffset: i * 150,
+      color: i % 2 === 0 ? '#FF3EA5' : '#3E7BFA'
+    });
+  }
+
+  function drawFlower(ctx, x, y, size, color) {
+    ctx.fillStyle = '#FFEB3B';
+    ctx.fillRect(x + size, y + size, size, size);
+    ctx.fillStyle = color;
+    ctx.fillRect(x + size, y, size, size);
+    ctx.fillRect(x, y + size, size, size);
+    ctx.fillRect(x + size * 2, y + size, size, size);
+    ctx.fillRect(x + size, y + size * 2, size, size);
+  }
+
+  // Draw flowers, paths, scenery
+  function drawScenery(ctx, pixelSize) {
+    flowers.forEach(flower => {
+      let flowerX = (flower.xOffset + bgX) % (150 * flowers.length);
+      if (flowerX < 0) flowerX += (150 * flowers.length);
+
+      if (flowerX < canvas.width + 20) {
+        drawFlower(ctx, flowerX, 9 * pixelSize, pixelSize, flower.color);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(flowerX - 10, 10 * pixelSize, pixelSize, pixelSize * 2);
+      }
+    });
+  }
+
+  function drawDino(ctx, x, y, grid, pixelSize) {
+    for (let r = 0; r < 10; r++) {
+      for (let c = 0; c < 10; c++) {
+        const val = grid[r][c];
+        if (val === 0) continue;
+
+        if (val === 1) ctx.fillStyle = '#000000';
+        else if (val === 2) ctx.fillStyle = '#FF3EA5'; // pink eye
+        
+        ctx.fillRect(x + c * pixelSize, y - (10 - r) * pixelSize, pixelSize, pixelSize);
+      }
+    }
+  }
+
+  function updateObstacles(pixelSize) {
+    const logicalWidth = canvas.width / pixelSize;
+    const minObstacleDistance = 100;
+
+    obstacles.forEach(obs => {
+      obs.x -= gameSpeed / pixelSize;
+    });
+
+    obstacles = obstacles.filter(obs => obs.x + obs.width > -10);
+
+    let lastObstacle = obstacles[obstacles.length - 1];
+    if (!lastObstacle || (logicalWidth - lastObstacle.x > minObstacleDistance)) {
+      if (Math.random() < 0.015) {
+        obstacles.push({
+          x: logicalWidth,
+          width: 3 + Math.floor(Math.random() * 2), // 3 to 4 logical px wide
+          height: 4 + Math.floor(Math.random() * 3), // 4 to 6 logical px tall
+          color: Math.random() < 0.5 ? '#FF3EA5' : '#3E7BFA'
+        });
+      }
+    }
+
+    // Dino hitbox logic
+    const dinoBox = {
+      left: 8 + 1,
+      right: 8 + 9 - 1,
+      bottom: 13 - dinoY,
+      top: 13 - 10 - dinoY + 1
+    };
+
+    obstacles.forEach(obs => {
+      const obsBox = {
+        left: obs.x,
+        right: obs.x + obs.width,
+        bottom: 13,
+        top: 13 - obs.height
+      };
+
+      if (dinoBox.right > obsBox.left &&
+          dinoBox.left < obsBox.right &&
+          dinoBox.bottom > obsBox.top &&
+          dinoBox.top < obsBox.bottom) {
+        gameOver = true;
+      }
+    });
+  }
+
+  function drawObstacles(ctx, pixelSize) {
+    obstacles.forEach(obs => {
+      const x = obs.x * pixelSize;
+      const y = 13 * pixelSize;
+      const w = obs.width * pixelSize;
+      const h = obs.height * pixelSize;
+
+      ctx.fillStyle = obs.color;
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y - h, w, h);
+      ctx.strokeRect(x, y - h, w, h);
+    });
+  }
+
+  function drawScoreBoard(ctx) {
+    const isNarrow = canvas.width < 500;
+    
+    ctx.textAlign = 'right';
+    
+    if (isNarrow) {
+      // Transparent design: draw text directly with a white drop-shadow for high legibility
+      ctx.font = '900 10px "Space Grotesk"';
+      const scoreText = `S:${String(Math.floor(score)).padStart(4, '0')} H:${String(highScore).padStart(4, '0')}`;
+      
+      // White shadow offset
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(scoreText, canvas.width - 9, 17);
+      
+      // Foreground black text
+      ctx.fillStyle = '#000000';
+      ctx.fillText(scoreText, canvas.width - 10, 16);
+    } else {
+      // Desktop: Neubrutalist outline box with semi-transparent background to see obstacles scroll underneath
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.fillRect(canvas.width - 190, 8, 180, 24);
+      ctx.strokeRect(canvas.width - 190, 8, 180, 24);
+      
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 12px "Space Grotesk"';
+      ctx.fillText(`SCORE: ${String(Math.floor(score)).padStart(5, '0')}  HI: ${String(highScore).padStart(5, '0')}`, canvas.width - 20, 24);
+    }
+  }
+
+  function drawOverlay(ctx, text) {
+    ctx.fillStyle = '#FF3EA5';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 3;
+    
+    const w = Math.min(320, canvas.width - 20);
+    const h = 36;
+    const x = (canvas.width - w) / 2;
+    const y = (canvas.height - h) / 2;
+    
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeRect(x, y, w, h);
+    
+    ctx.fillStyle = '#FFFFFF';
+    const fontSize = canvas.width < 320 ? 9 : 11;
+    ctx.font = `900 ${fontSize}px "Space Grotesk"`;
+    ctx.textAlign = 'center';
+    
+    let displayText = text;
+    if (canvas.width < 280) {
+      if (text.includes('GAME OVER')) displayText = 'GAME OVER! TAP TO RESTART';
+      else if (text.includes('PAUSED')) displayText = 'PAUSED - SCROLL UP';
+    }
+    
+    ctx.fillText(displayText, canvas.width / 2, y + 22);
+  }
+
+  function animate(timestamp) {
+    if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+      resizeCanvas();
+    }
+
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const elapsed = timestamp - lastFrameTime;
+
+    if (elapsed > frameDuration) {
+      if (gameActive && !gameOver && !isPaused) {
+        currentFrameIdx = (currentFrameIdx + 1) % 2;
+      } else if (!gameActive) {
+        currentFrameIdx = (currentFrameIdx + 1) % 2;
+      }
+      lastFrameTime = timestamp;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const pixelSize = canvas.height / 16;
+
+    // Draw Ground/Soil Track
+    ctx.fillStyle = '#C6FF00';
+    ctx.fillRect(0, 11 * pixelSize, canvas.width, 3 * pixelSize);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 14 * pixelSize, canvas.width, pixelSize);
+    ctx.fillRect(0, 11 * pixelSize, canvas.width, 2);
+
+    if (!gameActive) {
+      bgX = (bgX - 1.0) % 3000;
+      drawScenery(ctx, pixelSize);
+      // Center dino in 72px box
+      const dinoCenterIdx = (canvas.width / pixelSize) / 2 - 5;
+      drawDino(ctx, dinoCenterIdx * pixelSize, 13 * pixelSize, frames[currentFrameIdx], pixelSize);
+    } else {
+      if (!gameOver && !isPaused) {
+        score += 0.15;
+        if (score > highScore) {
+          highScore = Math.floor(score);
+        }
+        gameSpeed += 0.001;
+        bgX = (bgX - gameSpeed) % 3000;
+
+        if (isJumping) {
+          dinoY += dinoVelocity;
+          dinoVelocity -= GRAVITY;
+          if (dinoY <= 0) {
+            dinoY = 0;
+            isJumping = false;
+            dinoVelocity = 0;
+          }
+        }
+        updateObstacles(pixelSize);
+      }
+
+      drawScenery(ctx, pixelSize);
+      drawObstacles(ctx, pixelSize);
+      
+      const currentDinoGrid = gameOver ? frameCrashed : frames[currentFrameIdx];
+      drawDino(ctx, 8 * pixelSize, (13 - dinoY) * pixelSize, currentDinoGrid, pixelSize);
+      drawScoreBoard(ctx);
+
+      if (isPaused) {
+        drawOverlay(ctx, 'GAME PAUSED - SCROLL UP TO RESUME');
+      } else if (gameOver) {
+        drawOverlay(ctx, 'GAME OVER! SPACE TO RESTART · ESC TO EXIT');
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // Reduced motion fallback
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) {
+    const pixelSize = canvas.height / 16;
+    ctx.fillStyle = '#C6FF00';
+    ctx.fillRect(0, 11 * pixelSize, canvas.width, 3 * pixelSize);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 14 * pixelSize, canvas.width, pixelSize);
+    ctx.fillRect(0, 11 * pixelSize, canvas.width, 2);
+    drawScenery(ctx, pixelSize);
+    drawDino(ctx, 7 * pixelSize, 13 * pixelSize, frame1, pixelSize);
+    return;
+  }
+
+  requestAnimationFrame(animate);
+
+  function startGame() {
+    gameActive = true;
+    isPaused = false;
+    gameOver = false;
+    score = 0;
+    gameSpeed = 3.0;
+    obstacles = [];
+    dinoY = 0;
+    dinoVelocity = 0;
+    isJumping = false;
+    logo.classList.add('game-active');
+    setTimeout(resizeCanvas, 50);
+  }
+
+  function exitGame() {
+    gameActive = false;
+    isPaused = false;
+    gameOver = false;
+    logo.classList.remove('game-active');
+    logo.style.width = `${naturalWidth}px`;
+  }
+
+  function triggerJump() {
+    if (!isJumping && !isPaused && !gameOver) {
+      isJumping = true;
+      dinoVelocity = JUMP_FORCE;
+    }
+  }
+
+  // Handle user inputs (Jump, Start, Restart)
+  window.addEventListener('keydown', (e) => {
+    // Do not intercept keystrokes if the user is typing inside an input or textarea
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+      return;
+    }
+    if (logo.classList.contains('show-dino')) {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!gameActive) {
+          startGame();
+        } else if (gameOver) {
+          startGame();
+        } else {
+          triggerJump();
+        }
+      }
+      if (e.key === 'Escape' && gameActive) {
+        exitGame();
+      }
+    }
+  });
+
+  // Mobile Tap or Click in Game area
+  logo.addEventListener('click', (e) => {
+    if (logo.classList.contains('show-dino')) {
+      if (window.scrollY > 50) {
+        return; // let default scroll link function
+      }
+      e.preventDefault();
+      if (!gameActive) {
+        startGame();
+      } else if (gameOver) {
+        startGame();
+      } else {
+        triggerJump();
+      }
+    }
+  });
+
+  // Close game if click occurs outside the logo
+  document.addEventListener('click', (e) => {
+    if (gameActive && !logo.contains(e.target)) {
+      exitGame();
+    }
+  });
+
+  // Intersection Observer logic for Scroll Swapping and Pausing
+  const heroSection = document.getElementById('hero');
+  const header = document.querySelector('header');
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        logo.classList.add('show-dino');
+        if (gameActive && isPaused) {
+          isPaused = false;
+        }
+        if (gameActive) {
+          logo.classList.add('game-active');
+          setTimeout(resizeCanvas, 50);
+        } else {
+          logo.style.width = '';
+        }
+      } else {
+        logo.classList.remove('show-dino');
+        logo.classList.remove('game-active');
+        if (gameActive) {
+          isPaused = true;
+        }
+      }
+    });
+  }, {
+    rootMargin: `-${header.offsetHeight}px 0px 0px 0px`,
+    threshold: 0
+  });
+
+  observer.observe(heroSection);
+}
+
+// ==========================================================================
+// Cursor-Reactive Particle Background
+// ==========================================================================
+function initHeroParticles() {
+  const canvas = document.getElementById('particleCanvas');
+  const heroSection = document.getElementById('hero');
+  if (!canvas || !heroSection) return;
+  const ctx = canvas.getContext('2d');
+  
+  let particles = [];
+  let isHeroVisible = false;
+  let mouse = { x: null, y: null };
+  const maxParticles = 80;
+  const connectionDistance = 95;
+  const mouseRadius = 130;
+  
+  // Resize canvas to fill the full hero section
+  function resizeCanvas() {
+    canvas.width = heroSection.clientWidth;
+    canvas.height = heroSection.clientHeight;
+    initParticles();
+  }
+  
+  function initParticles() {
+    particles = [];
+    const count = Math.min(maxParticles, Math.floor((canvas.width * canvas.height) / 12000));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        radius: Math.random() * 2 + 1.8 // Larger particles for visibility
+      });
+    }
+  }
+
+  // Track mouse coordinates over the full hero area
+  heroSection.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+
+  heroSection.addEventListener('mouseleave', () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function drawStatic() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255, 62, 165, 0.35)'; // Higher opacity Hot Pink
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function animate() {
+    if (!isHeroVisible) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    for (let i = 0; i < particles.length; i++) {
+      const p1 = particles[i];
+      
+      // Update position
+      p1.x += p1.vx;
+      p1.y += p1.vy;
+      
+      // Bounce boundaries
+      if (p1.x < 0 || p1.x > canvas.width) p1.vx *= -1;
+      if (p1.y < 0 || p1.y > canvas.height) p1.vy *= -1;
+      
+      // Mouse repulsion physics
+      if (mouse.x !== null && mouse.y !== null) {
+        const dx = p1.x - mouse.x;
+        const dy = p1.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < mouseRadius) {
+          const force = (mouseRadius - dist) / mouseRadius;
+          const angle = Math.atan2(dy, dx);
+          p1.x += Math.cos(angle) * force * 1.5;
+          p1.y += Math.sin(angle) * force * 1.5;
+        }
+      }
+
+      // Draw particle nodes with higher visibility
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 62, 165, 0.45)' : 'rgba(62, 123, 250, 0.45)';
+      ctx.beginPath();
+      ctx.arc(p1.x, p1.y, p1.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lines between close nodes within mouse cursor aura
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        
+        if (dist < connectionDistance) {
+          let opacity = (connectionDistance - dist) / connectionDistance * 0.22;
+          
+          if (mouse.x !== null && mouse.y !== null) {
+            const mDist1 = Math.hypot(p1.x - mouse.x, p1.y - mouse.y);
+            const mDist2 = Math.hypot(p2.x - mouse.x, p2.y - mouse.y);
+            
+            if (mDist1 < mouseRadius || mDist2 < mouseRadius) {
+              ctx.strokeStyle = `rgba(0, 0, 0, ${opacity})`;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+    }
+    
+    if (isHeroVisible && !prefersReducedMotion) {
+      requestAnimationFrame(animate);
+    }
+  }
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      isHeroVisible = entry.isIntersecting;
+      if (isHeroVisible) {
+        if (prefersReducedMotion) {
+          drawStatic();
+        } else {
+          animate();
+        }
+      }
+    });
+  }, { threshold: 0.05 });
+  
+  observer.observe(heroSection);
+}
+
+// ==========================================================================
+// Interactive Mini Terminal
+// ==========================================================================
+function initHeroTerminal() {
+  const contentDiv = document.getElementById('terminalContent');
+  const promptLine = document.getElementById('terminalPromptLine');
+  const terminalInput = document.getElementById('terminalInput');
+  const terminalCard = document.getElementById('heroTerminal');
+  const bodyElement = document.querySelector('.terminal-body');
+
+  if (!contentDiv || !promptLine || !terminalInput || !terminalCard || !bodyElement) return;
+
+  const commandHistory = [];
+  let historyIndex = -1;
+
+  const introSequence = [
+    { text: "whoami", isCommand: true, delayAfter: 250 },
+    { text: "Debojeet — CSE Student & AI Full Stack Developer", isCommand: false, delayAfter: 350 },
+    { text: "", isCommand: false, delayAfter: 150 },
+    { text: "./intro.sh", isCommand: true, delayAfter: 250 },
+    { text: "Loading skills... [Java, JS, React, Node, SQL]", isCommand: false, delayAfter: 200 },
+    { text: "Status: Open for internships", isCommand: false, delayAfter: 450 },
+    { text: "", isCommand: false, delayAfter: 150 }
+  ];
+
+  async function typeText(text, target, isCommand) {
+    if (isCommand) {
+      const lineDiv = document.createElement('div');
+      const promptSpan = document.createElement('span');
+      promptSpan.className = 'prompt-user';
+      promptSpan.textContent = 'guest@debojeet:~$ ';
+      lineDiv.appendChild(promptSpan);
+      const textSpan = document.createElement('span');
+      lineDiv.appendChild(textSpan);
+      target.appendChild(lineDiv);
+
+      for (let i = 0; i < text.length; i++) {
+        textSpan.textContent += text[i];
+        bodyElement.scrollTop = bodyElement.scrollHeight;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+    } else {
+      const outputDiv = document.createElement('div');
+      outputDiv.className = 'terminal-output-text';
+      outputDiv.style.marginTop = '2px';
+      outputDiv.style.marginBottom = '6px';
+      target.appendChild(outputDiv);
+
+      for (let i = 0; i < text.length; i++) {
+        outputDiv.textContent += text[i];
+        bodyElement.scrollTop = bodyElement.scrollHeight;
+        await new Promise(resolve => setTimeout(resolve, 15));
+      }
+    }
+    bodyElement.scrollTop = bodyElement.scrollHeight;
+  }
+
+  async function runIntro() {
+    for (let step of introSequence) {
+      if (step.text === "") {
+        targetLineBreak(contentDiv);
+      } else {
+        await typeText(step.text, contentDiv, step.isCommand);
+      }
+      await new Promise(resolve => setTimeout(resolve, step.delayAfter));
+    }
+    
+    // Complete welcome load, reveal command prompt line, and focus input
+    promptLine.style.display = 'flex';
+    terminalInput.focus();
+    bodyElement.scrollTop = bodyElement.scrollHeight;
+  }
+
+  function targetLineBreak(target) {
+    const div = document.createElement('div');
+    div.appendChild(document.createElement('br'));
+    target.appendChild(div);
+    bodyElement.scrollTop = bodyElement.scrollHeight;
+  }
+
+  function printOutput(text) {
+    const div = document.createElement('div');
+    div.className = 'terminal-output-text';
+    div.style.whiteSpace = 'pre-wrap';
+    div.style.marginTop = '4px';
+    div.style.marginBottom = '8px';
+    div.textContent = text;
+    contentDiv.appendChild(div);
+  }
+
+  function executeCommand(cmd) {
+    const trimmed = cmd.toLowerCase().trim();
+    if (trimmed === 'help') {
+      printOutput(`Available commands:
+  about    - Brief profile summary
+  skills   - Detailed tech stack list
+  projects - Names & links of my built projects
+  contact  - Active handles and email details
+  clear    - Clear terminal log
+  sudo hire-me - Command to hire Debojeet`);
+    } else if (trimmed === 'about') {
+      printOutput(`Debojeet
+Computer Science student at ITER Bhubaneswar.
+Aspiring AI Full Stack Developer.
+Strong foundation in OOP, Java, SQL, and Full Stack web applications.
+Seeking internships and development opportunities.`);
+    } else if (trimmed === 'skills') {
+      printOutput(`Languages:   Java, JavaScript, SQL, HTML5, CSS3
+Frameworks:  React.js, Node.js, Express.js
+Database:    MySQL
+Tools:       Git, GitHub, VS Code`);
+    } else if (trimmed === 'projects') {
+      printOutput(`[1] KULT ELITE PERFORMANCE - Premium Cinematic Gym UI
+    Site: https://notdeboatall.github.io/gym-demo/
+[2] Krishi-AI Assistant    - Hugging Face AI Agriculture App
+    Site: https://krishi-ai-mocha.vercel.app/`);
+    } else if (trimmed === 'contact') {
+      printOutput(`Email:    debojeet.cs@gmail.com
+GitHub:   https://github.com/notDeboatall
+LinkedIn: https://linkedin.com/in/debojeet2006
+LeetCode: https://leetcode.com/u/notDeboatall`);
+    } else if (trimmed === 'clear') {
+      contentDiv.innerHTML = '';
+    } else if (trimmed === 'sudo hire-me') {
+      printOutput("Permission granted. Redirecting to contact...");
+      setTimeout(() => {
+        const contactSec = document.getElementById('contact');
+        if (contactSec) {
+          contactSec.scrollIntoView({ behavior: 'smooth' });
+          const contactBtn = contactSec.querySelector('.contact-btn');
+          if (contactBtn) contactBtn.focus();
+        }
+      }, 1000);
+    } else {
+      printOutput(`command not found: ${cmd}. Type 'help' for available commands.`);
+    }
+  }
+
+  // Event Listeners
+  terminalCard.addEventListener('click', () => {
+    if (promptLine.style.display === 'flex') {
+      terminalInput.focus();
+    }
+  });
+
+  terminalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const val = terminalInput.value;
+      
+      // Print command line
+      const line = document.createElement('div');
+      const promptSpan = document.createElement('span');
+      promptSpan.className = 'prompt-user';
+      promptSpan.textContent = 'guest@debojeet:~$ ';
+      line.appendChild(promptSpan);
+      const cmdText = document.createElement('span');
+      cmdText.textContent = val;
+      line.appendChild(cmdText);
+      contentDiv.appendChild(line);
+
+      if (val.trim()) {
+        commandHistory.push(val);
+        historyIndex = commandHistory.length;
+        executeCommand(val);
+      } else {
+        targetLineBreak(contentDiv);
+      }
+
+      terminalInput.value = '';
+      bodyElement.scrollTop = bodyElement.scrollHeight;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (commandHistory.length > 0 && historyIndex > 0) {
+        historyIndex--;
+        terminalInput.value = commandHistory[historyIndex];
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex < commandHistory.length - 1) {
+        historyIndex++;
+        terminalInput.value = commandHistory[historyIndex];
+      } else {
+        historyIndex = commandHistory.length;
+        terminalInput.value = '';
+      }
+    }
+  });
+
+  runIntro();
+}
+
+// ==========================================================================
+// Looping Status Pill
+// ==========================================================================
+function initHeroStatusPill() {
+  const pill = document.getElementById('heroStatusPill');
+  if (!pill) return;
+
+  const statuses = [
+    "🟢 Open for internships",
+    "📍 Bhubaneswar, India",
+    "⚡ Currently learning: NEXTJS_AND_FASTAPI"
+  ];
+  let index = 0;
+
+  setInterval(() => {
+    pill.style.opacity = '0';
+    pill.style.transform = 'translateY(4px)';
+    
+    setTimeout(() => {
+      index = (index + 1) % statuses.length;
+      pill.textContent = statuses[index];
+      pill.style.opacity = '1';
+      pill.style.transform = 'translateY(0)';
+    }, 250);
+  }, 3500);
+}
+
+// ==========================================================================
+// Cursor-Reactive Snappy Dodge (Badges only)
+// ==========================================================================
+function initHeroBadgeDodge() {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  
+  if (prefersReducedMotion || isTouchDevice) return;
+
+  const badges = document.querySelectorAll('.hero-dodge-badge');
+  const triggerDistance = 60;
+  const dodgeForce = 8;
+
+  document.addEventListener('mousemove', (e) => {
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
+
+    badges.forEach(badge => {
+      const rect = badge.getBoundingClientRect();
+      const badgeX = rect.left + rect.width / 2;
+      const badgeY = rect.top + rect.height / 2;
+
+      const dx = badgeX - mouseX;
+      const dy = badgeY - mouseY;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance < triggerDistance) {
+        const angle = Math.atan2(dy, dx);
+        const dodgeX = Math.cos(angle) * dodgeForce;
+        const dodgeY = Math.sin(angle) * dodgeForce;
+        badge.style.transform = `translate(${dodgeX}px, ${dodgeY}px)`;
+      } else {
+        badge.style.transform = 'translate(0px, 0px)';
+      }
+    });
+  });
+}
+
+// ==========================================================================
+// Initialization Orchestration
+// ==========================================================================
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', () => {
+    initDinoGame();
+    initHeroParticles();
+    initHeroTerminal();
+    initHeroStatusPill();
+    initHeroBadgeDodge();
+  });
+} else {
+  initDinoGame();
+  initHeroParticles();
+  initHeroTerminal();
+  initHeroStatusPill();
+  initHeroBadgeDodge();
+}
