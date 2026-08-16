@@ -648,8 +648,8 @@ function initHeroTerminal() {
     { text: "Debojeet — CSE Student & AI Full Stack Developer", isCommand: false, delayAfter: 350 },
     { text: "", isCommand: false, delayAfter: 150 },
     { text: "./intro.sh", isCommand: true, delayAfter: 250 },
-    { text: "Loading skills... [Java, JS, React, Node, SQL]", isCommand: false, delayAfter: 200 },
-    { text: "Status: Open for internships", isCommand: false, delayAfter: 450 },
+    { text: "type 'help' for commands", isCommand: false, delayAfter: 200 },
+    { text: "Try out the console -->", isCommand: false, delayAfter: 450 },
     { text: "", isCommand: false, delayAfter: 150 }
   ];
 
