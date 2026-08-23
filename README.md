@@ -29,6 +29,7 @@ A single-page, neubrutalist portfolio site — thick black borders, flat saturat
 | 🌗 **Dark / Light Mode** | Terminal-style theme switcher available via floating FAB or terminal command (`theme`, `darkmode`, `lightmode`) with smooth transitions and `localStorage` persistence. |
 | 🪐 **Gravity Mode Easter Egg** | Terminal commands `gravity` / `drop` trigger viewport-scoped Matter.js 2D physics simulation. Visible cards and blocks detach, tumble, and support mouse/touch dragging with flick-throw momentum (`restore` or 30s auto-reset). |
 | 🚧 **Custom 404 Error** | Neubrutalist terminal-styled 404 page featuring interactive path explorer, command outputs, and directory routing. |
+| 🔍 **SEO & Discoverability** | Fully optimized metadata, Open Graph & Twitter Cards, Schema.org `Person` JSON-LD structured data, `sitemap.xml`, and `robots.txt` for maximum Google Search Console indexing. |
 | ♿ **Accessible by default** | Full keyboard navigation, `prefers-reduced-motion` support throughout, semantic markup under all the chaos. |
 | 📱 **Fully responsive** | Degrades gracefully — game and particle effects simplify on mobile rather than breaking. |
 
