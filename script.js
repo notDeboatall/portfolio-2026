@@ -296,6 +296,399 @@ class ThemeSystem {
 const themeSystem = new ThemeSystem();
 
 // ==========================================================================
+// Gravity Mode Physics Easter Egg (Viewport Scope, Matter.js, Drag & Throw)
+// ==========================================================================
+class GravitySystem {
+  constructor() {
+    this.isActive = false;
+    this.isResetting = false;
+    this.engine = null;
+    this.items = [];
+    this.animFrameId = null;
+    this.activeDrag = null;
+    this.inactivityTimer = null;
+
+    // Bound drag handlers
+    this.handlePointerDown = this.onPointerDown.bind(this);
+    this.handlePointerMove = this.onPointerMove.bind(this);
+    this.handlePointerUp = this.onPointerUp.bind(this);
+
+    // Auto-reset when visitor scrolls or resizes window
+    this.handleScrollOrResize = () => {
+      if (this.isActive && !this.isResetting) {
+        this.reset((msg) => {
+          if (window.terminalPrintOutput) window.terminalPrintOutput(msg);
+        });
+      }
+    };
+
+    window.addEventListener('scroll', this.handleScrollOrResize, { passive: true });
+    window.addEventListener('resize', this.handleScrollOrResize, { passive: true });
+  }
+
+  loadMatter() {
+    if (window.Matter) return Promise.resolve(window.Matter);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';
+      script.crossOrigin = 'anonymous';
+      script.onload = () => resolve(window.Matter);
+      script.onerror = () => reject(new Error('Failed to load Matter.js physics engine'));
+      document.head.appendChild(script);
+    });
+  }
+
+  resetInactivityTimer() {
+    if (this.inactivityTimer) clearTimeout(this.inactivityTimer);
+    this.inactivityTimer = setTimeout(() => {
+      if (this.isActive) {
+        this.reset((msg) => {
+          if (window.terminalPrintOutput) window.terminalPrintOutput(msg);
+        });
+      }
+    }, 30000);
+  }
+
+  updateUI() {
+    const btn = document.getElementById('gravityToggle');
+    const tooltip = document.getElementById('gravityTooltip');
+    const iconPlanet = document.getElementById('gravityIconPlanet');
+    const iconReset = document.getElementById('gravityIconReset');
+    if (!btn) return;
+
+    if (this.isActive) {
+      btn.classList.add('gravity-on');
+      btn.setAttribute('aria-label', 'Gravity: Active (Click to Restore)');
+      if (iconPlanet) iconPlanet.style.display = 'none';
+      if (iconReset) iconReset.style.display = 'block';
+      if (tooltip) tooltip.textContent = 'GRAVITY: RESET';
+    } else {
+      btn.classList.remove('gravity-on');
+      btn.setAttribute('aria-label', 'Gravity: Drop Viewport Elements');
+      if (iconPlanet) iconPlanet.style.display = 'block';
+      if (iconReset) iconReset.style.display = 'none';
+      if (tooltip) tooltip.textContent = 'GRAVITY: DROP';
+    }
+  }
+
+  findViewportElements() {
+    const selectors = [
+      '.hero-name-wrapper',
+      '.hero-title-wrapper',
+      '.hero-tagline-wrapper',
+      '.hero-badge-wrapper',
+      '.hero-cta-group .brutal-btn',
+      '.hero-cta-group .mail-btn-container',
+      '.hero-stats-panel .stat-item',
+      '.about-lead',
+      '.about-badges-title',
+      '.about-badges .badge',
+      '.tech-card',
+      '.exp-heading-row',
+      '.exp-badge-group .badge',
+      '.exp-highlights-list li',
+      '.project-card',
+      '.timeline-card',
+      '.contact-heading',
+      '.contact-copy',
+      '.contact-btn-container .contact-btn',
+      '.contact-btn-container .mail-fallback-link',
+      '.section-title',
+      '.social-btn'
+    ];
+
+    const matched = Array.from(document.querySelectorAll(selectors.join(', ')));
+    const qualified = [];
+    const vpW = window.innerWidth;
+    const vpH = window.innerHeight;
+
+    for (const el of matched) {
+      // Exclude terminal and persistent floating controls
+      if (
+        el.closest('#terminal') ||
+        el.closest('.hero-terminal-window') ||
+        el.closest('.terminal-card') ||
+        el.closest('.floating-controls') ||
+        el.closest('header') ||
+        el.id === 'particleCanvas' ||
+        el.id === 'dinoCanvas'
+      ) {
+        continue;
+      }
+
+      // Check current viewport boundaries
+      const rect = el.getBoundingClientRect();
+      const isVisible = rect.top < vpH && rect.bottom > 0 && rect.left < vpW && rect.right > 0;
+      const hasSize = rect.width > 20 && rect.height > 10;
+      const isRendered = el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
+
+      if (isVisible && hasSize && isRendered) {
+        // Prevent adding sub-elements if an ancestor block is already queued
+        const isChildOfExisting = qualified.some(q => q.contains(el));
+        if (!isChildOfExisting) {
+          qualified.push(el);
+        }
+      }
+
+      if (qualified.length >= 45) break; // Performance safeguard cap
+    }
+
+    return qualified;
+  }
+
+  async trigger(callback) {
+    if (this.isActive) {
+      if (callback) callback("[SYSTEM] Gravity mode is already active! Use 'restore' or 'gravity-reset' to reset.");
+      return;
+    }
+
+    // Accessibility check: respects prefers-reduced-motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (callback) callback("[SYSTEM] Reduced motion preference detected. Gravity simulation skipped for accessibility.");
+      return;
+    }
+
+    if (callback) callback("[SYSTEM] Initializing physics simulation engine...");
+
+    try {
+      await this.loadMatter();
+    } catch (err) {
+      if (callback) callback("[SYSTEM] Error loading physics engine. Please check internet connection.");
+      return;
+    }
+
+    const elements = this.findViewportElements();
+    if (elements.length === 0) {
+      if (callback) callback("[SYSTEM] No qualifying visual blocks detected in current viewport.");
+      return;
+    }
+
+    this.isActive = true;
+    this.isResetting = false;
+
+    // Create Matter.js Engine & World
+    const { Engine, World, Bodies, Body } = window.Matter;
+    this.engine = Engine.create({
+      gravity: { x: 0, y: 1.05 }
+    });
+
+    const vpW = window.innerWidth;
+    const vpH = window.innerHeight;
+
+    // Static Boundary Enclosure
+    const floor = Bodies.rectangle(vpW / 2, vpH + 40, vpW * 2, 80, { isStatic: true });
+    const leftWall = Bodies.rectangle(-40, vpH / 2, 80, vpH * 2, { isStatic: true });
+    const rightWall = Bodies.rectangle(vpW + 40, vpH / 2, 80, vpH * 2, { isStatic: true });
+    const ceiling = Bodies.rectangle(vpW / 2, -200, vpW * 2, 80, { isStatic: true });
+    World.add(this.engine.world, [floor, leftWall, rightWall, ceiling]);
+
+    // Detach elements to fixed coordinates and create matching rigid bodies
+    this.items = elements.map(el => {
+      const rect = el.getBoundingClientRect();
+      const origStyle = el.getAttribute('style') || '';
+      const origClasses = el.className;
+
+      el.style.position = 'fixed';
+      el.style.top = '0px';
+      el.style.left = '0px';
+      el.style.width = `${rect.width}px`;
+      el.style.height = `${rect.height}px`;
+      el.style.margin = '0px';
+      el.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+      el.style.zIndex = '950';
+      el.classList.add('gravity-body');
+
+      const body = Bodies.rectangle(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        rect.width,
+        rect.height,
+        {
+          restitution: 0.35,
+          friction: 0.15,
+          frictionAir: 0.015,
+          density: 0.0015
+        }
+      );
+
+      // Random gentle spin for natural tumbling upon drop
+      Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
+      World.add(this.engine.world, body);
+
+      return {
+        el,
+        body,
+        rect,
+        origStyle,
+        origClasses
+      };
+    });
+
+    // Attach Pointer Drag listeners
+    document.addEventListener('pointerdown', this.handlePointerDown, { passive: false });
+    document.addEventListener('pointermove', this.handlePointerMove, { passive: false });
+    document.addEventListener('pointerup', this.handlePointerUp, { passive: false });
+    document.addEventListener('pointercancel', this.handlePointerUp, { passive: false });
+
+    // Audio cue
+    if (window.soundSystem) window.soundSystem.playReveal();
+
+    // Simulation render loop
+    const tick = () => {
+      if (!this.isActive) return;
+
+      Engine.update(this.engine, 1000 / 60);
+
+      this.items.forEach(item => {
+        const { el, body, rect } = item;
+        const left = body.position.x - rect.width / 2;
+        const top = body.position.y - rect.height / 2;
+        el.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0) rotate(${body.angle.toFixed(4)}rad)`;
+      });
+
+      this.animFrameId = requestAnimationFrame(tick);
+    };
+
+    this.animFrameId = requestAnimationFrame(tick);
+    this.resetInactivityTimer();
+    this.updateUI();
+
+    if (callback) {
+      callback(`[SYSTEM] Gravity anomaly triggered (${elements.length} elements detached). Click & drag/flick elements! Type 'restore' to reset.`);
+    }
+  }
+
+  onPointerDown(e) {
+    const target = e.target.closest('.gravity-body');
+    if (!target) return;
+    const item = this.items.find(i => i.el === target);
+    if (!item) return;
+
+    e.preventDefault();
+    this.resetInactivityTimer();
+
+    const body = item.body;
+    this.activeDrag = {
+      item,
+      body,
+      pointerId: e.pointerId,
+      offsetX: e.clientX - body.position.x,
+      offsetY: e.clientY - body.position.y,
+      history: [{ x: e.clientX, y: e.clientY, time: performance.now() }]
+    };
+
+    target.classList.add('gravity-dragging');
+    document.body.classList.add('gravity-mode-active');
+    window.Matter.Body.setStatic(body, true);
+  }
+
+  onPointerMove(e) {
+    if (!this.activeDrag || this.activeDrag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    this.resetInactivityTimer();
+
+    const { body, offsetX, offsetY, history } = this.activeDrag;
+    const now = performance.now();
+    const targetX = e.clientX - offsetX;
+    const targetY = e.clientY - offsetY;
+
+    window.Matter.Body.setPosition(body, { x: targetX, y: targetY });
+
+    history.push({ x: e.clientX, y: e.clientY, time: now });
+    if (history.length > 5) history.shift();
+  }
+
+  onPointerUp(e) {
+    if (!this.activeDrag || this.activeDrag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    this.resetInactivityTimer();
+
+    const { item, body, history } = this.activeDrag;
+    item.el.classList.remove('gravity-dragging');
+    document.body.classList.remove('gravity-mode-active');
+
+    window.Matter.Body.setStatic(body, false);
+
+    // Compute throw momentum
+    if (history.length >= 2) {
+      const first = history[0];
+      const last = history[history.length - 1];
+      const dt = Math.max(16, last.time - first.time);
+      const vx = ((last.x - first.x) / dt) * 16;
+      const vy = ((last.y - first.y) / dt) * 16;
+
+      const maxV = 28;
+      const clampedVx = Math.max(-maxV, Math.min(maxV, vx));
+      const clampedVy = Math.max(-maxV, Math.min(maxV, vy));
+
+      window.Matter.Body.setVelocity(body, { x: clampedVx, y: clampedVy });
+      window.Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.25);
+    }
+
+    this.activeDrag = null;
+    if (window.soundSystem) window.soundSystem.playClick();
+  }
+
+  removeDragListeners() {
+    document.removeEventListener('pointerdown', this.handlePointerDown);
+    document.removeEventListener('pointermove', this.handlePointerMove);
+    document.removeEventListener('pointerup', this.handlePointerUp);
+    document.removeEventListener('pointercancel', this.handlePointerUp);
+  }
+
+  reset(callback) {
+    if (!this.isActive) {
+      if (callback) callback("[SYSTEM] Normal layout is already stable.");
+      return;
+    }
+
+    this.isActive = false;
+    this.isResetting = true;
+
+    if (this.inactivityTimer) clearTimeout(this.inactivityTimer);
+    if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+    this.removeDragListeners();
+
+    if (callback) callback("[SYSTEM] Anti-gravity field engaged. Restoring normal layout...");
+
+    const itemsToRestore = [...this.items];
+    this.items = [];
+
+    // Smoothly animate elements back to their initial layout bounding boxes
+    itemsToRestore.forEach(item => {
+      const el = item.el;
+      el.style.transition = 'transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+      el.style.transform = `translate3d(${item.rect.left}px, ${item.rect.top}px, 0) rotate(0rad)`;
+    });
+
+    setTimeout(() => {
+      itemsToRestore.forEach(item => {
+        const el = item.el;
+        el.classList.remove('gravity-body', 'gravity-dragging');
+        if (item.origStyle) {
+          el.setAttribute('style', item.origStyle);
+        } else {
+          el.removeAttribute('style');
+        }
+        el.className = item.origClasses;
+      });
+
+      if (this.engine && window.Matter) {
+        window.Matter.World.clear(this.engine.world, false);
+        window.Matter.Engine.clear(this.engine);
+        this.engine = null;
+      }
+      document.body.classList.remove('gravity-mode-active');
+      this.isResetting = false;
+      this.updateUI();
+      if (window.soundSystem) window.soundSystem.playReveal();
+    }, 480);
+  }
+}
+
+const gravitySystem = new GravitySystem();
+
+// ==========================================================================
 // Mobile Navigation Drawer Toggle
 // ==========================================================================
 const menuToggle = document.getElementById('menuToggle');
@@ -1063,20 +1456,28 @@ function initHeroTerminal() {
     div.style.marginBottom = '8px';
     div.textContent = text;
     contentDiv.appendChild(div);
+    bodyElement.scrollTop = bodyElement.scrollHeight;
   }
+  window.terminalPrintOutput = printOutput;
 
   function executeCommand(cmd) {
     const trimmed = cmd.toLowerCase().trim();
     if (trimmed === 'help') {
       printOutput(`Available commands:
-  about      - Brief profile summary
-  experience - Internship details & impact
-  skills     - Detailed tech stack list
-  projects   - Names & links of my built projects
-  contact    - Active handles and email details
-  theme      - Toggle dark/light theme (or 'theme dark', 'theme light')
-  clear      - Clear terminal log
+  about        - Brief profile summary
+  experience   - Internship details & impact
+  skills       - Detailed tech stack list
+  projects     - Names & links of my built projects
+  contact      - Active handles and email details
+  theme        - Toggle dark/light theme (or 'theme dark', 'theme light')
+  gravity      - Easter egg: Viewport physics drop & drag (alias: 'drop')
+  restore      - Reset layout back to normal (alias: 'gravity-reset', 'undo')
+  clear        - Clear terminal log
   sudo hire-me - Command to hire Debojeet`);
+    } else if (trimmed === 'gravity' || trimmed === 'drop') {
+      gravitySystem.trigger((msg) => printOutput(msg));
+    } else if (trimmed === 'gravity-reset' || trimmed === 'restore' || trimmed === 'undo') {
+      gravitySystem.reset((msg) => printOutput(msg));
     } else if (trimmed === 'theme' || trimmed === 'darkmode' || trimmed === 'lightmode' || trimmed.startsWith('theme ')) {
       if (trimmed === 'darkmode' || trimmed === 'theme dark') {
         themeSystem.applyTheme('dark', true);
@@ -1276,6 +1677,24 @@ function initInteractiveSounds(soundSystem) {
     soundToggle.addEventListener('mouseenter', () => soundSystem.playHover());
   }
 
+  const gravityToggle = document.getElementById('gravityToggle');
+  if (gravityToggle) {
+    gravityToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (gravitySystem.isActive) {
+        gravitySystem.reset((msg) => {
+          if (window.terminalPrintOutput) window.terminalPrintOutput(msg);
+        });
+      } else {
+        gravitySystem.trigger((msg) => {
+          if (window.terminalPrintOutput) window.terminalPrintOutput(msg);
+        });
+      }
+      soundSystem.playClick();
+    });
+    gravityToggle.addEventListener('mouseenter', () => soundSystem.playHover());
+  }
+
   // Interactive selectors
   const interactiveSelectors = [
     'a',
@@ -1344,6 +1763,7 @@ function initSectionRevealSounds(soundSystem) {
 function initApp() {
   themeSystem.updateUI();
   soundSystem.updateUI();
+  gravitySystem.updateUI();
   initDinoGame();
   initHeroParticles();
   initHeroTerminal();

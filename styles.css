@@ -1711,6 +1711,16 @@ footer {
   background-color: var(--color-yellow);
 }
 
+.floating-btn.gravity-on {
+  background-color: var(--color-pink);
+  color: var(--color-white) !important;
+}
+
+.floating-btn.gravity-on:hover {
+  background-color: var(--color-yellow);
+  color: var(--color-black) !important;
+}
+
 .floating-btn svg {
   display: block;
 }
@@ -1916,4 +1926,24 @@ footer {
   .error-actions .brutal-btn {
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   Gravity Mode Physics Easter Egg Styles
+   ========================================================================== */
+.gravity-body {
+  cursor: grab !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: none !important;
+  will-change: transform;
+}
+
+.gravity-body:active,
+.gravity-dragging {
+  cursor: grabbing !important;
+}
+
+body.gravity-mode-active {
+  user-select: none;
 }
