@@ -25,6 +25,7 @@ A single-page, neubrutalist portfolio site — thick black borders, flat saturat
 | 💻 **Live terminal** | A typeable terminal window sits in the hero. Try `help`, `about`, `skills`, `projects`, `contact` — or go for broke with `sudo hire-me`. |
 | ✨ **Reactive particle field** | Canvas-based constellation background that responds to cursor movement — pure JS, no libraries. |
 | 🎯 **Idle micro-motion** | Badges wobble, boxes drift, buttons collapse their shadows on hover — nothing on this page sits perfectly still. |
+| 🔊 **Retro Terminal SFX** | Dynamic Web Audio API sound effects (hover ticks, mechanical key clicks, terminal typing audio, boot blips, Dino jump/crash SFX) with persistent mute/unmute control. |
 | ♿ **Accessible by default** | Full keyboard navigation, `prefers-reduced-motion` support throughout, semantic markup under all the chaos. |
 | 📱 **Fully responsive** | Degrades gracefully — game and particle effects simplify on mobile rather than breaking. |
 

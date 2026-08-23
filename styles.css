@@ -1505,3 +1505,85 @@ footer {
 .contact-fallback {
   color: var(--color-black);
 }
+
+/* ==========================================================================
+   Sound Toggle FAB Button
+   ========================================================================== */
+.sound-toggle-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 52px;
+  height: 52px;
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+  border: 3px solid var(--color-black);
+  box-shadow: 4px 4px 0px var(--color-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 999;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease;
+  outline: none;
+}
+
+.sound-toggle-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--color-black);
+  background-color: var(--color-lime);
+}
+
+.sound-toggle-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--color-black);
+}
+
+.sound-toggle-btn.sound-on {
+  background-color: var(--color-lime);
+}
+
+.sound-toggle-btn.sound-on:hover {
+  background-color: var(--color-yellow);
+}
+
+.sound-toggle-btn svg {
+  display: block;
+}
+
+.sound-tooltip {
+  position: absolute;
+  bottom: 62px;
+  right: 0;
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border: 2px solid var(--color-black);
+  box-shadow: 3px 3px 0px var(--color-yellow);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  user-select: none;
+}
+
+.sound-toggle-btn:hover .sound-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 480px) {
+  .sound-toggle-btn {
+    bottom: 16px;
+    right: 16px;
+    width: 46px;
+    height: 46px;
+  }
+  .sound-tooltip {
+    bottom: 54px;
+  }
+}

@@ -1,4 +1,247 @@
 // ==========================================================================
+// Web Audio API Sound System (Retro / Mechanical Terminal SFX)
+// ==========================================================================
+class SoundSystem {
+  constructor() {
+    this.ctx = null;
+    // Default to OFF on first visit (autoplay compliant), load saved preference
+    const saved = localStorage.getItem('portfolio_sfx_enabled');
+    this.enabled = saved === 'true';
+    this.lastHoverTime = 0;
+    this.revealedSections = new Set();
+    this.isTouch = false;
+
+    // Track touch interactions to prevent synthetic mouse hover audio on mobile
+    window.addEventListener('touchstart', () => {
+      this.isTouch = true;
+    }, { passive: true });
+
+    window.addEventListener('mousemove', () => {
+      this.isTouch = false;
+    }, { passive: true });
+  }
+
+  initContext() {
+    if (!this.ctx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        this.ctx = new AudioContextClass();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    localStorage.setItem('portfolio_sfx_enabled', this.enabled ? 'true' : 'false');
+    if (this.enabled) {
+      this.initContext();
+      this.playClick();
+    }
+    this.updateUI();
+    return this.enabled;
+  }
+
+  updateUI() {
+    const toggleBtn = document.getElementById('soundToggle');
+    const iconMuted = document.getElementById('soundIconMuted');
+    const iconActive = document.getElementById('soundIconActive');
+    const tooltip = document.getElementById('soundTooltip');
+
+    if (!toggleBtn) return;
+
+    if (this.enabled) {
+      toggleBtn.classList.add('sound-on');
+      toggleBtn.setAttribute('aria-label', 'Sound Effects: Enabled (Click to mute)');
+      if (iconMuted) iconMuted.style.display = 'none';
+      if (iconActive) iconActive.style.display = 'block';
+      if (tooltip) tooltip.textContent = 'SFX: ON';
+    } else {
+      toggleBtn.classList.remove('sound-on');
+      toggleBtn.setAttribute('aria-label', 'Sound Effects: Disabled (Click to enable)');
+      if (iconMuted) iconMuted.style.display = 'block';
+      if (iconActive) iconActive.style.display = 'none';
+      if (tooltip) tooltip.textContent = 'SFX: OFF';
+    }
+  }
+
+  // 1. Subtle Hover Tick (subtle 20ms sine blip at 1100Hz -> 650Hz)
+  playHover() {
+    if (!this.enabled || this.isTouch) return;
+    const now = Date.now();
+    if (now - this.lastHoverTime < 60) return; // Debounce 60ms
+    this.lastHoverTime = now;
+
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1100, t);
+      osc.frequency.exponentialRampToValueAtTime(650, t + 0.02);
+
+      gain.gain.setValueAtTime(0.035, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.02);
+    } catch (e) {}
+  }
+
+  // 2. Mechanical Click / Confirm (tactile mechanical key switch thock, 45ms)
+  playClick() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(340, t);
+      osc1.frequency.exponentialRampToValueAtTime(80, t + 0.045);
+
+      osc2.type = 'square';
+      osc2.frequency.setValueAtTime(820, t);
+      osc2.frequency.exponentialRampToValueAtTime(220, t + 0.02);
+
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + 0.045);
+      osc2.stop(t + 0.045);
+    } catch (e) {}
+  }
+
+  // 3. Terminal Mechanical Typing (character clack with subtle organic pitch variation)
+  playType() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      const freq = 680 + (Math.random() * 240 - 120);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(220, t + 0.02);
+
+      gain.gain.setValueAtTime(0.03, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.02);
+    } catch (e) {}
+  }
+
+  // 4. Section Reveal Blip (futuristic boot blip, 180ms)
+  playReveal() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(740, t + 0.16);
+
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.linearRampToValueAtTime(0.07, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.18);
+    } catch (e) {}
+  }
+
+  // 5. Dino Jump (retro 8-bit upward leap, 95ms)
+  playJump() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(160, t);
+      osc.frequency.exponentialRampToValueAtTime(580, t + 0.095);
+
+      gain.gain.setValueAtTime(0.075, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.095);
+    } catch (e) {}
+  }
+
+  // 6. Dino Game Over (retro 8-bit descending crash buzz, 240ms)
+  playGameOver() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.linearRampToValueAtTime(180, t + 0.09);
+      osc.frequency.linearRampToValueAtTime(65, t + 0.24);
+
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.24);
+    } catch (e) {}
+  }
+}
+
+const soundSystem = new SoundSystem();
+
+// ==========================================================================
 // Mobile Navigation Drawer Toggle
 // ==========================================================================
 const menuToggle = document.getElementById('menuToggle');
@@ -210,6 +453,9 @@ function initDinoGame() {
           dinoBox.left < obsBox.right &&
           dinoBox.bottom > obsBox.top &&
           dinoBox.top < obsBox.bottom) {
+        if (!gameOver) {
+          soundSystem.playGameOver();
+        }
         gameOver = true;
       }
     });
@@ -401,6 +647,7 @@ function initDinoGame() {
     if (!isJumping && !isPaused && !gameOver) {
       isJumping = true;
       dinoVelocity = JUMP_FORCE;
+      soundSystem.playJump();
     }
   }
 
@@ -667,6 +914,7 @@ function initHeroTerminal() {
       for (let i = 0; i < text.length; i++) {
         textSpan.textContent += text[i];
         bodyElement.scrollTop = bodyElement.scrollHeight;
+        soundSystem.playType();
         await new Promise(resolve => setTimeout(resolve, 50));
       }
     } else {
@@ -679,6 +927,7 @@ function initHeroTerminal() {
       for (let i = 0; i < text.length; i++) {
         outputDiv.textContent += text[i];
         bodyElement.scrollTop = bodyElement.scrollHeight;
+        if (i % 2 === 0) soundSystem.playType();
         await new Promise(resolve => setTimeout(resolve, 15));
       }
     }
@@ -784,6 +1033,7 @@ LeetCode: https://leetcode.com/u/notDeboatall`);
 
   terminalInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
+      soundSystem.playClick();
       const val = terminalInput.value;
       
       // Print command line
@@ -894,20 +1144,96 @@ function initHeroBadgeDodge() {
 }
 
 // ==========================================================================
+// Interactive Audio Event Handlers (Hover, Focus, Click, Section Reveal)
+// ==========================================================================
+function initInteractiveSounds(soundSystem) {
+  const soundToggle = document.getElementById('soundToggle');
+  if (soundToggle) {
+    soundToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundSystem.toggle();
+    });
+    soundToggle.addEventListener('mouseenter', () => soundSystem.playHover());
+  }
+
+  // Interactive selectors
+  const interactiveSelectors = [
+    'a',
+    'button',
+    '.brutal-btn',
+    '.social-btn',
+    '.nav-link',
+    '.menu-toggle',
+    '.tech-card',
+    '.project-card',
+    '.experience-card',
+    '.timeline-card',
+    '.stat-item',
+    '.sound-toggle-btn'
+  ].join(', ');
+
+  // Mouse hover listener (debounced inside soundSystem)
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target.closest(interactiveSelectors);
+    if (target) {
+      soundSystem.playHover();
+    }
+  });
+
+  // Keyboard navigation focus listener
+  document.addEventListener('focusin', (e) => {
+    const target = e.target.closest(interactiveSelectors);
+    if (target && !soundSystem.isTouch) {
+      soundSystem.playHover();
+    }
+  });
+
+  // Click & tap listener
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest(interactiveSelectors);
+    if (target && target !== soundToggle) {
+      soundSystem.playClick();
+    }
+  });
+}
+
+function initSectionRevealSounds(soundSystem) {
+  const sections = document.querySelectorAll('section[id]:not(#hero)');
+  if (!('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        if (!soundSystem.revealedSections.has(id)) {
+          soundSystem.revealedSections.add(id);
+          soundSystem.playReveal();
+        }
+      }
+    });
+  }, {
+    threshold: 0.2
+  });
+
+  sections.forEach(sec => observer.observe(sec));
+}
+
+// ==========================================================================
 // Initialization Orchestration
 // ==========================================================================
-if (document.readyState === 'loading') {
-  window.addEventListener('DOMContentLoaded', () => {
-    initDinoGame();
-    initHeroParticles();
-    initHeroTerminal();
-    initHeroStatusPill();
-    initHeroBadgeDodge();
-  });
-} else {
+function initApp() {
+  soundSystem.updateUI();
   initDinoGame();
   initHeroParticles();
   initHeroTerminal();
   initHeroStatusPill();
   initHeroBadgeDodge();
+  initInteractiveSounds(soundSystem);
+  initSectionRevealSounds(soundSystem);
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
 }
