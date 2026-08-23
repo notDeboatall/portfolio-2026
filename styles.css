@@ -94,6 +94,27 @@ body {
   background-color: var(--color-white);
 }
 
+.btn-resume {
+  background-color: var(--color-lime);
+  color: var(--color-black);
+  gap: 8px;
+}
+
+.btn-resume:hover {
+  background-color: #d2ff1a;
+}
+
+.btn-resume .btn-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.btn-resume:hover .btn-icon {
+  transform: translateY(2px);
+}
+
 .badge {
   display: inline-block;
   padding: 6px 12px;
@@ -798,6 +819,184 @@ section {
 }
 
 /* ==========================================================================
+   Experience Section
+   ========================================================================== */
+#experience {
+  background-color: #0f1117;
+  color: var(--color-white);
+  border-bottom: var(--border-width) solid var(--color-black);
+}
+
+#experience .section-title {
+  background-color: var(--color-lime);
+  color: var(--color-black);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--color-pink);
+}
+
+.experience-card {
+  background-color: #161922;
+  color: var(--color-white);
+  border: var(--border-width) solid var(--color-black);
+  box-shadow: 12px 12px 0px var(--color-lime);
+  padding: 0;
+  overflow: hidden;
+  max-width: 1000px;
+  margin: 0 auto;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+
+.experience-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 14px 14px 0px var(--color-lime);
+}
+
+.exp-terminal-header {
+  background-color: var(--color-black);
+  border-bottom: var(--border-width) solid var(--color-black);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.exp-terminal-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.exp-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-black);
+  display: inline-block;
+}
+
+.dot-red { background-color: #FF5F56; }
+.dot-yellow { background-color: #FFBD2E; }
+.dot-green { background-color: #27C93F; }
+
+.exp-terminal-title {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-lime);
+  letter-spacing: 0.5px;
+}
+
+.exp-inner {
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.exp-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.15);
+}
+
+.exp-role {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2rem;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+  color: var(--color-white);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.exp-company-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exp-company {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--color-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.exp-badge {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.exp-duration-badge .badge {
+  margin: 0;
+  font-size: 0.95rem;
+  box-shadow: 4px 4px 0px var(--color-black);
+}
+
+.exp-label {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: #a0aec0;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.exp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exp-badges .badge {
+  margin: 0;
+}
+
+.exp-highlights-wrapper {
+  margin-top: 4px;
+}
+
+.exp-highlights-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0;
+}
+
+.exp-highlights-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+.exp-highlights-list li strong {
+  color: var(--color-yellow);
+  font-weight: 700;
+}
+
+.exp-marker {
+  color: var(--color-lime);
+  font-weight: 900;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
    Projects Section
    ========================================================================== */
 #projects {
@@ -1153,6 +1352,11 @@ footer {
     font-size: 1.8rem;
   }
 
+  .hero-cta-group {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
   .hero-stats-panel {
     flex-direction: column;
     align-items: flex-start;
@@ -1176,6 +1380,21 @@ footer {
 
   .section-title {
     font-size: 2.5rem;
+  }
+
+  .exp-inner {
+    padding: 24px 20px;
+    gap: 20px;
+  }
+
+  .exp-role {
+    font-size: 1.6rem;
+  }
+
+  .exp-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .projects-grid {
@@ -1202,6 +1421,10 @@ footer {
     flex-direction: column;
     text-align: center;
   }
+
+  .mail-btn-container {
+    align-items: flex-start;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1214,6 +1437,35 @@ footer {
   }
   .about-card {
     padding: 24px 16px;
+  }
+  .hero-cta-group {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+  }
+  .hero-cta-group .brutal-btn,
+  .hero-cta-group .mail-btn-container {
+    width: 100%;
+  }
+  .hero-cta-group .brutal-btn {
+    text-align: center;
+    justify-content: center;
+  }
+  .mail-btn-container {
+    align-items: center;
+    width: 100%;
+  }
+  .exp-inner {
+    padding: 20px 16px;
+  }
+  .exp-role {
+    font-size: 1.35rem;
+  }
+  .exp-company {
+    font-size: 1.1rem;
+  }
+  .exp-highlights-list li {
+    font-size: 0.95rem;
   }
   .contact-card {
     padding: 32px 16px;
@@ -1252,11 +1504,4 @@ footer {
 
 .contact-fallback {
   color: var(--color-black);
-}
-
-@media (max-width: 900px) {
-  .mail-btn-container {
-    align-items: center;
-    width: 100%;
-  }
 }

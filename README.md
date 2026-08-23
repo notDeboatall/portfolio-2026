@@ -72,7 +72,7 @@ npx serve .
 
 ## ▌ Sections
 
-`Hero` → `About` → `Tech Stack` → `Projects` → `Journey Timeline` → `Contact`
+`Hero` → `About` → `Tech Stack` → `Experience` → `Projects` → `Journey Timeline` → `Contact`
 
 **Featured work:**
 - **[KULT Elite Performance](https://notdeboatall.github.io/gym-demo/)** — cinematic, dark-theme gym site with a sticky mobile CTA.
@@ -83,7 +83,7 @@ npx serve .
 ## ▌ Contact
 
 <p>
-<a href="mailto:debojeet.cs@gmail.com"><img src="https://img.shields.io/badge/EMAIL-debojeet.cs%40gmail.com-FF3EA5?style=for-the-badge&labelColor=000000"/></a>
+<a href="mailto:contact.debojeet@gmail.com"><img src="https://img.shields.io/badge/EMAIL-contact.debojeet%40gmail.com-FF3EA5?style=for-the-badge&labelColor=000000"/></a>
 <a href="https://linkedin.com/in/debojeet2006"><img src="https://img.shields.io/badge/LINKEDIN-Connect-3E7BFA?style=for-the-badge&labelColor=000000"/></a>
 <a href="https://github.com/notDeboatall"><img src="https://img.shields.io/badge/GITHUB-Follow-000000?style=for-the-badge&labelColor=FFEB3B&logoColor=black"/></a>
 <a href="https://leetcode.com/u/notDeboatall"><img src="https://img.shields.io/badge/LEETCODE-Profile-FFA116?style=for-the-badge&labelColor=000000"/></a>

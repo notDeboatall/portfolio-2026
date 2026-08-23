@@ -20,7 +20,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
 // ==========================================================================
 // Card Interactive Wiggle Effects (on mousedown/mouseup/mouseleave)
 // ==========================================================================
-const brutalCards = document.querySelectorAll('.brutal-card, .timeline-card, .project-card');
+const brutalCards = document.querySelectorAll('.brutal-card, .timeline-card, .project-card, .experience-card');
 brutalCards.forEach(card => {
   card.addEventListener('mousedown', () => {
     card.style.transform = 'translate(4px, 4px)';
@@ -722,11 +722,12 @@ function initHeroTerminal() {
     const trimmed = cmd.toLowerCase().trim();
     if (trimmed === 'help') {
       printOutput(`Available commands:
-  about    - Brief profile summary
-  skills   - Detailed tech stack list
-  projects - Names & links of my built projects
-  contact  - Active handles and email details
-  clear    - Clear terminal log
+  about      - Brief profile summary
+  experience - Internship details & impact
+  skills     - Detailed tech stack list
+  projects   - Names & links of my built projects
+  contact    - Active handles and email details
+  clear      - Clear terminal log
   sudo hire-me - Command to hire Debojeet`);
     } else if (trimmed === 'about') {
       printOutput(`Debojeet
@@ -734,6 +735,14 @@ Computer Science student at ITER Bhubaneswar.
 Aspiring AI Full Stack Developer.
 Strong foundation in OOP, Java, SQL, and Full Stack web applications.
 Seeking internships and development opportunities.`);
+    } else if (trimmed === 'experience' || trimmed === 'exp') {
+      printOutput(`[Internship] AI Web Development Intern @ InAmigos Foundation
+Duration: Aug 2026 – Aug 2026
+Stack:    HTML5, CSS3, JavaScript, Tailwind CSS, AI APIs
+Highlights:
+  • Revamped 8+ UI sections & CTA flows (30% higher CTA engagement)
+  • Built 15+ reusable components (~20% faster page interactions)
+  • Integrated AI/API-driven features (10,000+ user reach/impressions)`);
     } else if (trimmed === 'skills') {
       printOutput(`Languages:   Java, JavaScript, SQL, HTML5, CSS3
 Frameworks:  React.js, Node.js, Express.js
@@ -745,7 +754,7 @@ Tools:       Git, GitHub, VS Code`);
 [2] Krishi-AI Assistant    - Hugging Face AI Agriculture App
     Site: https://krishi-ai-mocha.vercel.app/`);
     } else if (trimmed === 'contact') {
-      printOutput(`Email:    debojeet.cs@gmail.com
+      printOutput(`Email:    contact.debojeet@gmail.com
 GitHub:   https://github.com/notDeboatall
 LinkedIn: https://linkedin.com/in/debojeet2006
 LeetCode: https://leetcode.com/u/notDeboatall`);
