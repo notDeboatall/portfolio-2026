@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Page Not Found | Debojeet</title>
+    <meta
+      name="description"
+      content="404 Error: Page Not Found. The requested path does not exist on Debojeet's portfolio."
+    />
+
+    <!-- Google Fonts: Space Grotesk for Headlines, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio_theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="error-page-body">
+    <!-- Navigation -->
+    <header>
+      <div class="nav-container">
+        <a href="index.html" class="logo" aria-label="Return to Portfolio Home">
+          <span class="logo-text">DEBOJEET</span>
+        </a>
+        <nav class="nav-links">
+          <a href="index.html#about" class="nav-link">About</a>
+          <a href="index.html#experience" class="nav-link">Experience</a>
+          <a href="index.html#projects" class="nav-link">Projects</a>
+          <a href="index.html#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="error-main">
+      <div class="section-container" style="width: 100%; display: flex; justify-content: center;">
+        <div class="error-card">
+          <div class="error-header">
+            <div class="error-terminal-dots">
+              <span class="exp-dot dot-red"></span>
+              <span class="exp-dot dot-yellow"></span>
+              <span class="exp-dot dot-green"></span>
+            </div>
+            <div class="error-terminal-title">guest@debojeet:~/404-error</div>
+          </div>
+
+          <div class="error-body">
+            <div class="error-banner">
+              <div class="error-code-badge">404</div>
+              <div class="error-banner-text">
+                <h1>Page Not Found</h1>
+                <p>The path you requested could not be located in this directory.</p>
+              </div>
+            </div>
+
+            <div class="error-terminal-block">
+<span class="term-cmd">guest@debojeet:~$</span> cd <span id="currentPath">/requested-page</span>
+<span class="term-err">bash: cd: path not found: No such file or directory (HTTP 404)</span>
+
+<span class="term-cmd">guest@debojeet:~$</span> ls -la /portfolio
+total 7 items available:
+drwxr-xr-x  <a href="index.html#about">about/</a>            <span class="term-dir">→ Profile, bio & focus areas</span>
+drwxr-xr-x  <a href="index.html#experience">experience/</a>       <span class="term-dir">→ Internship @ InAmigos Foundation</span>
+drwxr-xr-x  <a href="index.html#tech-stack">tech-stack/</a>       <span class="term-dir">→ Languages, frameworks & tools</span>
+drwxr-xr-x  <a href="index.html#projects">projects/</a>         <span class="term-dir">→ Built applications & live demos</span>
+drwxr-xr-x  <a href="index.html#journey">journey/</a>          <span class="term-dir">→ Academic & hackathon timeline</span>
+drwxr-xr-x  <a href="index.html#contact">contact/</a>          <span class="term-dir">→ Connect via Gmail & handles</span>
+-rw-r--r--  <a href="assets/resume.pdf" target="_blank" rel="noopener noreferrer">resume.pdf</a>        <span class="term-file">→ Download PDF resume</span>
+            </div>
+
+            <div class="error-actions">
+              <a href="index.html" class="brutal-btn contact-btn">Return Home</a>
+              <a href="index.html#projects" class="brutal-btn btn-white">View Projects</a>
+              <a href="assets/resume.pdf" target="_blank" rel="noopener noreferrer" class="brutal-btn btn-resume">Resume</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Action Controls (Theme + Sound) -->
+    <div class="floating-controls" role="region" aria-label="Quick Settings">
+      <!-- Theme Toggle Button -->
+      <button
+        id="themeToggle"
+        class="floating-btn theme-toggle-btn"
+        aria-label="Toggle Theme"
+        title="Toggle Theme"
+      >
+        <span class="theme-icon-sun" id="themeIconSun" style="display: none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </span>
+        <span class="theme-icon-moon" id="themeIconMoon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+        <span class="fab-tooltip" id="themeTooltip">THEME: DARK</span>
+      </button>
+
+      <!-- Sound Toggle Button -->
+      <button
+        id="soundToggle"
+        class="floating-btn sound-toggle-btn"
+        aria-label="Sound Effects: Disabled (Click to enable)"
+        title="Toggle Sound Effects"
+      >
+        <span class="sound-icon-muted" id="soundIconMuted">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </span>
+        <span class="sound-icon-active" id="soundIconActive" style="display: none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </span>
+        <span class="fab-tooltip" id="soundTooltip">SFX: OFF</span>
+      </button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-container">
+        <div class="footer-text">
+          DEBOJEET © 2026 DEBOJEET. DESIGNED & DEVELOPED WITH PASSION.
+        </div>
+        <div class="footer-socials">
+          <a
+            href="https://github.com/notDeboatall"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="GitHub"
+            >GH</a
+          >
+          <a
+            href="https://linkedin.com/in/debojeet2006"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="LinkedIn"
+            >LI</a
+          >
+          <a
+            href="https://leetcode.com/u/notDeboatall"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-btn"
+            aria-label="LeetCode"
+            >LC</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

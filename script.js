@@ -242,6 +242,60 @@ class SoundSystem {
 const soundSystem = new SoundSystem();
 
 // ==========================================================================
+// Theme Management System (Dark / Light Mode)
+// ==========================================================================
+class ThemeSystem {
+  constructor() {
+    let saved = 'dark';
+    try {
+      saved = localStorage.getItem('portfolio_theme') || 'dark';
+    } catch (e) {}
+    this.theme = saved === 'light' ? 'light' : 'dark';
+    this.applyTheme(this.theme, false);
+  }
+
+  applyTheme(theme, save = true) {
+    this.theme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', this.theme);
+    if (save) {
+      try {
+        localStorage.setItem('portfolio_theme', this.theme);
+      } catch (e) {}
+    }
+    this.updateUI();
+  }
+
+  toggle() {
+    const next = this.theme === 'dark' ? 'light' : 'dark';
+    this.applyTheme(next, true);
+    return this.theme;
+  }
+
+  updateUI() {
+    const themeBtn = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('themeIconSun');
+    const moonIcon = document.getElementById('themeIconMoon');
+    const tooltip = document.getElementById('themeTooltip');
+
+    if (!themeBtn) return;
+
+    if (this.theme === 'light') {
+      themeBtn.setAttribute('aria-label', 'Theme: Light (Click for Dark Mode)');
+      if (sunIcon) sunIcon.style.display = 'block';
+      if (moonIcon) moonIcon.style.display = 'none';
+      if (tooltip) tooltip.textContent = 'THEME: LIGHT';
+    } else {
+      themeBtn.setAttribute('aria-label', 'Theme: Dark (Click for Light Mode)');
+      if (sunIcon) sunIcon.style.display = 'none';
+      if (moonIcon) moonIcon.style.display = 'block';
+      if (tooltip) tooltip.textContent = 'THEME: DARK';
+    }
+  }
+}
+
+const themeSystem = new ThemeSystem();
+
+// ==========================================================================
 // Mobile Navigation Drawer Toggle
 // ==========================================================================
 const menuToggle = document.getElementById('menuToggle');
@@ -373,6 +427,11 @@ function initDinoGame() {
     });
   }
 
+  function isDarkTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ||
+           (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
   function drawFlower(ctx, x, y, size, color) {
     ctx.fillStyle = '#FFEB3B';
     ctx.fillRect(x + size, y + size, size, size);
@@ -385,28 +444,60 @@ function initDinoGame() {
 
   // Draw flowers, paths, scenery
   function drawScenery(ctx, pixelSize) {
+    const isDark = isDarkTheme();
     flowers.forEach(flower => {
       let flowerX = (flower.xOffset + bgX) % (150 * flowers.length);
       if (flowerX < 0) flowerX += (150 * flowers.length);
 
       if (flowerX < canvas.width + 20) {
         drawFlower(ctx, flowerX, 9 * pixelSize, pixelSize, flower.color);
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = isDark ? '#3E7BFA' : '#000000';
         ctx.fillRect(flowerX - 10, 10 * pixelSize, pixelSize, pixelSize * 2);
       }
     });
   }
 
-  function drawDino(ctx, x, y, grid, pixelSize) {
+  function drawDino(ctx, x, y, grid, pixelSize, isIdle = false) {
+    const isDark = isDarkTheme();
+    const dinoBodyColor = (!isIdle && isDark) ? '#FFFFFF' : '#000000';
+    const dinoEyeColor = '#FF3EA5'; // Hot pink eye details
+    const showOutline = isDark && !isIdle;
+
+    // In dark mode, draw a bold protective silhouette outline behind the dino
+    if (showOutline) {
+      ctx.fillStyle = '#000000';
+      const o = Math.max(1.5, pixelSize * 0.16);
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          if (grid[r][c] === 0) continue;
+          ctx.fillRect(
+            x + c * pixelSize - o,
+            y - (10 - r) * pixelSize - o,
+            pixelSize + o * 2,
+            pixelSize + o * 2
+          );
+        }
+      }
+    }
+
+    // Draw main dino pixel grid
     for (let r = 0; r < 10; r++) {
       for (let c = 0; c < 10; c++) {
         const val = grid[r][c];
         if (val === 0) continue;
 
-        if (val === 1) ctx.fillStyle = '#000000';
-        else if (val === 2) ctx.fillStyle = '#FF3EA5'; // pink eye
+        if (val === 1) ctx.fillStyle = dinoBodyColor;
+        else if (val === 2) ctx.fillStyle = dinoEyeColor;
         
-        ctx.fillRect(x + c * pixelSize, y - (10 - r) * pixelSize, pixelSize, pixelSize);
+        const px = x + c * pixelSize;
+        const py = y - (10 - r) * pixelSize;
+        ctx.fillRect(px, py, pixelSize, pixelSize);
+
+        if (showOutline) {
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(px, py, pixelSize, pixelSize);
+        }
       }
     }
   }
@@ -462,6 +553,7 @@ function initDinoGame() {
   }
 
   function drawObstacles(ctx, pixelSize) {
+    const isDark = isDarkTheme();
     obstacles.forEach(obs => {
       const x = obs.x * pixelSize;
       const y = 13 * pixelSize;
@@ -469,47 +561,49 @@ function initDinoGame() {
       const h = obs.height * pixelSize;
 
       ctx.fillStyle = obs.color;
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
+      // Neon Acid Yellow outline in dark mode, pure black in light mode
+      ctx.strokeStyle = isDark ? '#FFEB3B' : '#000000';
+      ctx.lineWidth = isDark ? 2.5 : 2;
       ctx.fillRect(x, y - h, w, h);
       ctx.strokeRect(x, y - h, w, h);
     });
   }
 
   function drawScoreBoard(ctx) {
+    const isDark = isDarkTheme();
     const isNarrow = canvas.width < 500;
     
     ctx.textAlign = 'right';
     
     if (isNarrow) {
-      // Transparent design: draw text directly with a white drop-shadow for high legibility
-      ctx.font = '900 10px "Space Grotesk"';
+      ctx.font = '900 10px "Space Grotesk", sans-serif';
       const scoreText = `S:${String(Math.floor(score)).padStart(4, '0')} H:${String(highScore).padStart(4, '0')}`;
       
-      // White shadow offset
-      ctx.fillStyle = '#FFFFFF';
+      // Shadow offset
+      ctx.fillStyle = isDark ? '#000000' : '#FFFFFF';
       ctx.fillText(scoreText, canvas.width - 9, 17);
       
-      // Foreground black text
-      ctx.fillStyle = '#000000';
+      // Foreground text
+      ctx.fillStyle = isDark ? '#FFEB3B' : '#000000';
       ctx.fillText(scoreText, canvas.width - 10, 16);
     } else {
-      // Desktop: Neubrutalist outline box with semi-transparent background to see obstacles scroll underneath
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      ctx.strokeStyle = '#000000';
+      // Desktop: Neubrutalist outline box with theme-compatible background
+      ctx.fillStyle = isDark ? 'rgba(12, 14, 20, 0.85)' : 'rgba(255, 255, 255, 0.85)';
+      ctx.strokeStyle = isDark ? '#C6FF00' : '#000000';
       ctx.lineWidth = 2;
       ctx.fillRect(canvas.width - 190, 8, 180, 24);
       ctx.strokeRect(canvas.width - 190, 8, 180, 24);
       
-      ctx.fillStyle = '#000000';
-      ctx.font = '900 12px "Space Grotesk"';
+      ctx.fillStyle = isDark ? '#FFFFFF' : '#000000';
+      ctx.font = '900 12px "Space Grotesk", sans-serif';
       ctx.fillText(`SCORE: ${String(Math.floor(score)).padStart(5, '0')}  HI: ${String(highScore).padStart(5, '0')}`, canvas.width - 20, 24);
     }
   }
 
   function drawOverlay(ctx, text) {
+    const isDark = isDarkTheme();
     ctx.fillStyle = '#FF3EA5';
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = isDark ? '#FFFFFF' : '#000000';
     ctx.lineWidth = 3;
     
     const w = Math.min(320, canvas.width - 20);
@@ -522,7 +616,7 @@ function initDinoGame() {
     
     ctx.fillStyle = '#FFFFFF';
     const fontSize = canvas.width < 320 ? 9 : 11;
-    ctx.font = `900 ${fontSize}px "Space Grotesk"`;
+    ctx.font = `900 ${fontSize}px "Space Grotesk", sans-serif`;
     ctx.textAlign = 'center';
     
     let displayText = text;
@@ -553,20 +647,22 @@ function initDinoGame() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const pixelSize = canvas.height / 16;
+    const isDark = isDarkTheme();
 
-    // Draw Ground/Soil Track
+    // Draw Ground/Soil Track with dynamic theme contrast
     ctx.fillStyle = '#C6FF00';
     ctx.fillRect(0, 11 * pixelSize, canvas.width, 3 * pixelSize);
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = isDark ? '#0c0e14' : '#000000';
     ctx.fillRect(0, 14 * pixelSize, canvas.width, pixelSize);
+    ctx.fillStyle = isDark ? '#FFEB3B' : '#000000';
     ctx.fillRect(0, 11 * pixelSize, canvas.width, 2);
 
     if (!gameActive) {
       bgX = (bgX - 1.0) % 3000;
       drawScenery(ctx, pixelSize);
-      // Center dino in 72px box
+      // Center dino in 72px box (isIdle = true: black on lime badge)
       const dinoCenterIdx = (canvas.width / pixelSize) / 2 - 5;
-      drawDino(ctx, dinoCenterIdx * pixelSize, 13 * pixelSize, frames[currentFrameIdx], pixelSize);
+      drawDino(ctx, dinoCenterIdx * pixelSize, 13 * pixelSize, frames[currentFrameIdx], pixelSize, true);
     } else {
       if (!gameOver && !isPaused) {
         score += 0.15;
@@ -592,7 +688,7 @@ function initDinoGame() {
       drawObstacles(ctx, pixelSize);
       
       const currentDinoGrid = gameOver ? frameCrashed : frames[currentFrameIdx];
-      drawDino(ctx, 8 * pixelSize, (13 - dinoY) * pixelSize, currentDinoGrid, pixelSize);
+      drawDino(ctx, 8 * pixelSize, (13 - dinoY) * pixelSize, currentDinoGrid, pixelSize, false);
       drawScoreBoard(ctx);
 
       if (isPaused) {
@@ -609,13 +705,15 @@ function initDinoGame() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReducedMotion) {
     const pixelSize = canvas.height / 16;
+    const isDark = isDarkTheme();
     ctx.fillStyle = '#C6FF00';
     ctx.fillRect(0, 11 * pixelSize, canvas.width, 3 * pixelSize);
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = isDark ? '#0c0e14' : '#000000';
     ctx.fillRect(0, 14 * pixelSize, canvas.width, pixelSize);
+    ctx.fillStyle = isDark ? '#FFEB3B' : '#000000';
     ctx.fillRect(0, 11 * pixelSize, canvas.width, 2);
     drawScenery(ctx, pixelSize);
-    drawDino(ctx, 7 * pixelSize, 13 * pixelSize, frame1, pixelSize);
+    drawDino(ctx, 7 * pixelSize, 13 * pixelSize, frame1, pixelSize, true);
     return;
   }
 
@@ -976,8 +1074,20 @@ function initHeroTerminal() {
   skills     - Detailed tech stack list
   projects   - Names & links of my built projects
   contact    - Active handles and email details
+  theme      - Toggle dark/light theme (or 'theme dark', 'theme light')
   clear      - Clear terminal log
   sudo hire-me - Command to hire Debojeet`);
+    } else if (trimmed === 'theme' || trimmed === 'darkmode' || trimmed === 'lightmode' || trimmed.startsWith('theme ')) {
+      if (trimmed === 'darkmode' || trimmed === 'theme dark') {
+        themeSystem.applyTheme('dark', true);
+        printOutput("[SYSTEM] Dark mode activated.");
+      } else if (trimmed === 'lightmode' || trimmed === 'theme light') {
+        themeSystem.applyTheme('light', true);
+        printOutput("[SYSTEM] Light mode activated.");
+      } else {
+        const next = themeSystem.toggle();
+        printOutput(`[SYSTEM] Theme switched to ${next.toUpperCase()} mode.`);
+      }
     } else if (trimmed === 'about') {
       printOutput(`Debojeet
 Computer Science student at ITER Bhubaneswar.
@@ -1147,6 +1257,16 @@ function initHeroBadgeDodge() {
 // Interactive Audio Event Handlers (Hover, Focus, Click, Section Reveal)
 // ==========================================================================
 function initInteractiveSounds(soundSystem) {
+  const themeToggle = document.getElementById('themeToggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      themeSystem.toggle();
+      soundSystem.playClick();
+    });
+    themeToggle.addEventListener('mouseenter', () => soundSystem.playHover());
+  }
+
   const soundToggle = document.getElementById('soundToggle');
   if (soundToggle) {
     soundToggle.addEventListener('click', (e) => {
@@ -1169,7 +1289,7 @@ function initInteractiveSounds(soundSystem) {
     '.experience-card',
     '.timeline-card',
     '.stat-item',
-    '.sound-toggle-btn'
+    '.floating-btn'
   ].join(', ');
 
   // Mouse hover listener (debounced inside soundSystem)
@@ -1222,6 +1342,7 @@ function initSectionRevealSounds(soundSystem) {
 // Initialization Orchestration
 // ==========================================================================
 function initApp() {
+  themeSystem.updateUI();
   soundSystem.updateUI();
   initDinoGame();
   initHeroParticles();
@@ -1230,6 +1351,12 @@ function initApp() {
   initHeroBadgeDodge();
   initInteractiveSounds(soundSystem);
   initSectionRevealSounds(soundSystem);
+
+  // Auto-populate 404 requested path if on error page
+  const currentPathEl = document.getElementById('currentPath');
+  if (currentPathEl && window.location.pathname && window.location.pathname !== '/') {
+    currentPathEl.textContent = window.location.pathname;
+  }
 }
 
 if (document.readyState === 'loading') {

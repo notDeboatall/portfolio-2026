@@ -26,6 +26,8 @@ A single-page, neubrutalist portfolio site — thick black borders, flat saturat
 | ✨ **Reactive particle field** | Canvas-based constellation background that responds to cursor movement — pure JS, no libraries. |
 | 🎯 **Idle micro-motion** | Badges wobble, boxes drift, buttons collapse their shadows on hover — nothing on this page sits perfectly still. |
 | 🔊 **Retro Terminal SFX** | Dynamic Web Audio API sound effects (hover ticks, mechanical key clicks, terminal typing audio, boot blips, Dino jump/crash SFX) with persistent mute/unmute control. |
+| 🌗 **Dark / Light Mode** | Terminal-style theme switcher available via floating FAB or terminal command (`theme`, `darkmode`, `lightmode`) with smooth transitions and `localStorage` persistence. |
+| 🚧 **Custom 404 Error** | Neubrutalist terminal-styled 404 page featuring interactive path explorer, command outputs, and directory routing. |
 | ♿ **Accessible by default** | Full keyboard navigation, `prefers-reduced-motion` support throughout, semantic markup under all the chaos. |
 | 📱 **Fully responsive** | Degrades gracefully — game and particle effects simplify on mobile rather than breaking. |
 
