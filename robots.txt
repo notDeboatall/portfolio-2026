@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://notdeboatall.github.io/portfolio-2026/sitemap.xml
+Sitemap: https://debojeet.online/sitemap.xml
