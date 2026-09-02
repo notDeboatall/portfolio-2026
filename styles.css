@@ -1128,8 +1128,8 @@ section {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 36px;
 }
 
 .project-card {
@@ -1148,8 +1148,16 @@ section {
   padding: 20px 24px;
 }
 
-.project-card:nth-child(even) .project-header {
+.project-card:nth-child(3n+1) .project-header {
+  background-color: var(--color-yellow);
+}
+
+.project-card:nth-child(3n+2) .project-header {
   background-color: var(--color-pink);
+}
+
+.project-card:nth-child(3n) .project-header {
+  background-color: var(--color-lime);
 }
 
 .project-tag {

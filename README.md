@@ -80,6 +80,7 @@ npx serve .
 `Hero` → `About` → `Tech Stack` → `Experience` → `Projects` → `Journey Timeline` → `Contact`
 
 **Featured work:**
+- **[Learnify — AI Tutor & Educator Co-Pilot](https://github.com/notDeboatall/S28-AI-Tutor-SIH)** — Smart India Hackathon (SIH S28) AI-native learning platform with multi-level Socratic tutoring, Python NLP prerequisite graphs, and AI rubric grading.
 - **[KULT Elite Performance](https://notdeboatall.github.io/gym-demo/)** — cinematic, dark-theme gym site with a sticky mobile CTA.
 - **[Krishi-AI Assistant](https://krishi-ai-mocha.vercel.app/)** — AI-powered agriculture assistant built at Trithon 7.0, using the Hugging Face API with React and Node.
 

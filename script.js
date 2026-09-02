@@ -1512,7 +1512,9 @@ Tools:       Git, GitHub, VS Code`);
       printOutput(`[1] KULT ELITE PERFORMANCE - Premium Cinematic Gym UI
     Site: https://notdeboatall.github.io/gym-demo/
 [2] Krishi-AI Assistant    - Hugging Face AI Agriculture App
-    Site: https://krishi-ai-mocha.vercel.app/`);
+    Site: https://krishi-ai-mocha.vercel.app/
+[3] Learnify AI Tutor      - SIH S28 Adaptive AI Tutoring Platform
+    Repo: https://github.com/notDeboatall/S28-AI-Tutor-SIH`);
     } else if (trimmed === 'contact') {
       printOutput(`Email:    contact.debojeet@gmail.com
 GitHub:   https://github.com/notDeboatall
